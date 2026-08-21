@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>北辰燒餅 | 澎湖老麵傳承・新北永和智光市場現烤銅板美食</title>
+  <meta name="description" content="承襲澎湖北辰市場老字號手藝，每日老麵手工揉製、炭火現烤出爐！人氣招牌麻辣蔥餅、爆餡起司蔥捲、烤包子，新北永和智光黃昏市場排隊名店，支援 LINE 線上預約自取免排隊與冷凍外帶宅配。">
+  <meta name="keywords" content="北辰燒餅, 永和美食, 智光黃昏市場, 澎湖燒餅, 麻辣蔥餅, 起司蔥捲, 烤包子, 槓子頭, 永和下午茶, 銅板小吃, 回烤秘訣">
+  
+  <!-- Open Graph / 社群分享標籤 -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="北辰燒餅 | 澎湖老麵傳承・永和智光黃昏市場現烤名點">
+  <meta property="og:description" content="招牌麻辣蔥餅、牽絲起司蔥捲現烤出爐！線上預約自取免排隊，打卡免費送酥餅！">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
+            },
+            accent: {
+              500: '#ef4444',
+              600: '#dc2626',
+              700: '#b91c1c'
+            },
+            charcoal: {
+              800: '#292524',
+              900: '#1c1917',
+              950: '#0c0a09'
+            }
+          },
+          fontFamily: {
+            serif: ['Noto Serif TC', 'serif'],
+            sans: ['Noto Sans TC', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Vue 3 -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+  <!-- 自案樣式表 -->
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="bg-[#FFFBEB] text-stone-800 antialiased selection:bg-amber-500 selection:text-white">
+  <div id="app" class="min-h-screen flex flex-col justify-between relative">
+
+    <!-- 頂部即時營業狀態告示條 -->
+    <div :class="isStoreOpen ? 'bg-amber-600 text-amber-50' : 'bg-stone-900 text-amber-200'" class="py-2 px-4 text-center text-xs md:text-sm font-medium transition-colors duration-500 flex items-center justify-center gap-2 shadow-inner">
+      <span class="inline-block w-2.5 h-2.5 rounded-full" :class="isStoreOpen ? 'bg-emerald-400 animate-ping' : 'bg-amber-400'"></span>
+      <span>{{ storeStatusText }}</span>
+      <span v-if="timeUntilOpen" class="hidden md:inline text-amber-300 font-normal">｜ {{ timeUntilOpen }}</span>
+      <a href="#order" class="underline font-bold hover:text-white ml-2">【點我立即快取】</a>
+    </div>
+
+    <!-- 浮動導航列 (Navbar) -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-amber-200/60 shadow-sm transition-all duration-300">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-20">
+          
+          <!-- Logo 與品牌名稱 -->
+          <a href="#" class="flex items-center gap-3 group">
+            <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-600 to-amber-800 flex items-center justify-center text-amber-100 shadow-md shadow-amber-900/20 group-hover:scale-105 transition-transform duration-300">
+              <span class="font-serif font-black text-2xl tracking-tighter">北辰</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-serif font-bold text-xl md:text-2xl text-stone-900 tracking-wide">北辰燒餅</span>
+                <span class="stamp-badge text-[11px]">澎湖傳承</span>
+              </div>
+              <p class="text-xs text-stone-500 font-medium tracking-wider">永和智光黃昏市場・現烤銅板麵食</p>
+            </div>
+          </a>
+
+          <!-- 電腦版選單 -->
+          <nav class="hidden md:flex items-center gap-8 font-medium text-stone-700">
+            <a href="#story" class="hover:text-amber-700 transition-colors">品牌傳承</a>
+            <a href="#menu" class="hover:text-amber-700 transition-colors">現烤菜單</a>
+            <a href="#reheat" class="hover:text-amber-700 transition-colors flex items-center gap-1">
+              <span>回烤大師</span>
+              <span class="bg-amber-100 text-amber-800 text-[10px] px-1.5 py-0.5 rounded-full font-bold">教學</span>
+            </a>
+            <a href="#campaigns" class="hover:text-amber-700 transition-colors flex items-center gap-1 text-red-600 font-bold">
+              <span>好康打卡</span>
+              <span class="bg-red-100 text-red-700 text-[10px] px-1.5 py-0.5 rounded-full">送酥餅</span>
+            </a>
+            <a href="#store" class="hover:text-amber-700 transition-colors">門市交通</a>
+          </nav>
+
+          <!-- 右側功能按鈕 (購物車 & 預約) -->
+          <div class="flex items-center gap-3">
+            <button @click="playCrispSound" title="點擊聆聽酥脆出爐咬下聲" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100/80 hover:bg-amber-200 text-amber-800 text-xs font-semibold border border-amber-300 transition-all hover:scale-105 active:scale-95">
+              <span>🎧 酥脆 ASMR</span>
+            </button>
+
+            <!-- 購物車按鈕 -->
+            <button @click="isCartOpen = true" class="relative p-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-md shadow-amber-600/30 transition-all duration-200 hover:scale-105 flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+              <span class="hidden sm:inline text-sm font-bold">預約點餐</span>
+              <span v-if="cartCount > 0" class="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-black w-6 h-6 rounded-full flex items-center justify-center border-2 border-white shadow-sm animate-bounce">
+                {{ cartCount }}
+              </span>
+            </button>
+
+            <!-- 手機版漢堡按鈕 -->
+            <button @click="isMobileMenuOpen = !isMobileMenuOpen" class="md:hidden p-2 rounded-lg text-stone-700 hover:bg-amber-100">
+              <i :data-lucide="isMobileMenuOpen ? 'x' : 'menu'" class="w-6 h-6"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 手機版展開選單 -->
+      <div v-if="isMobileMenuOpen" class="md:hidden bg-white/95 border-b border-amber-200 px-6 py-4 space-y-3 font-medium text-stone-800 animate-fadeIn">
+        <a @click="isMobileMenuOpen = false" href="#story" class="block py-2 hover:text-amber-600">🏛️ 品牌傳承與故事</a>
+        <a @click="isMobileMenuOpen = false" href="#menu" class="block py-2 hover:text-amber-600">🥐 現烤美味商品型錄</a>
+        <a @click="isMobileMenuOpen = false" href="#reheat" class="block py-2 hover:text-amber-600">🔥 回烤小秘訣計算器</a>
+        <a @click="isMobileMenuOpen = false" href="#campaigns" class="block py-2 text-red-600 font-bold">🎁 好康打卡送酥餅活動</a>
+        <a @click="isMobileMenuOpen = false" href="#store" class="block py-2 hover:text-amber-600">📍 門市位置與營業資訊</a>
+      </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main>
+
+      <!-- ================================================================= -->
+      <!-- 1. HERO 頂級形象區 (Hero Banner & Call to Action) -->
+      <!-- ================================================================= -->
+      <section class="relative overflow-hidden pt-12 pb-20 md:pt-20 md:pb-28 pattern-sesame border-b border-amber-200/50">
+        <!-- 裝飾光暈 -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-amber-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- Hero 文案區 (7 cols) -->
+            <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-200/80 text-amber-900 text-xs sm:text-sm font-semibold border border-amber-300/80 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+                <span>澎湖北辰市場 40年古法手藝傳承・駐點永和</span>
+              </div>
+
+              <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-black text-stone-900 leading-tight tracking-tight">
+                老麵現烤・炭香千層<br>
+                <span class="text-amber-700 bg-gradient-to-r from-amber-700 via-amber-600 to-amber-800 bg-clip-text text-transparent">咬下一口 酥香掉滿地</span>
+              </h1>
+
+              <p class="text-stone-600 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                堅持每日老麵天然發酵與手揉麵團，烘烤出金黃酥脆的千層外皮。
+                獨門<strong class="text-red-700 font-bold">「麻辣蔥餅」</strong>椒麻辛香開胃、<strong class="text-amber-800 font-bold">「爆餡起司蔥捲」</strong>牽絲濃郁，永和智光黃昏市場下午茶銅板必吃！
+              </p>
+
+              <!-- 亮點標籤 -->
+              <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                <div class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/80 border border-stone-200 text-stone-700 shadow-sm">
+                  <i data-lucide="flame" class="w-4 h-4 text-amber-600"></i>
+                  每日 15:00 現烤出爐
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/80 border border-stone-200 text-stone-700 shadow-sm">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
+                  澎湖老張老麵工藝
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/80 border border-stone-200 text-stone-700 shadow-sm">
+                  <i data-lucide="coins" class="w-4 h-4 text-amber-600"></i>
+                  親民銅板價 $20 起
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/80 border border-stone-200 text-stone-700 shadow-sm">
+                  <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
+                  線上預訂下班免排隊
+                </div>
+              </div>
+
+              <!-- 行動召喚 CTA 按鈕 -->
+              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                <a href="#menu" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-base shadow-lg shadow-amber-700/25 transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                  <i data-lucide="utensils" class="w-5 h-5"></i>
+                  <span>瀏覽菜單・立即預約快取</span>
+                </a>
+                <a href="#campaigns" class="w-full sm:w-auto px-6 py-4 rounded-xl bg-white hover:bg-amber-50 text-stone-800 font-bold text-base border-2 border-amber-300 shadow-sm transition-all duration-300 hover:-translate-y-0.5 flex items-center justify-center gap-2 text-red-600">
+                  <i data-lucide="gift" class="w-5 h-5 text-red-600"></i>
+                  <span>領取 Google 打卡送酥餅券</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Hero 視覺展示卡 (5 cols) -->
+            <div class="lg:col-span-5">
+              <div class="relative mx-auto max-w-md">
+                <!-- 裝飾背景卡片 -->
+                <div class="absolute inset-0 bg-gradient-to-tr from-amber-500 to-red-500 rounded-3xl transform rotate-3 scale-102 opacity-20 filter blur-lg"></div>
+
+                <div class="relative rounded-3xl bg-stone-900 text-stone-100 p-6 md:p-8 shadow-2xl border border-stone-800 overflow-hidden">
+                  
+                  <!-- 出爐熱氣動態 -->
+                  <div class="absolute top-4 right-8 flex gap-2">
+                    <span class="w-1.5 h-6 bg-amber-400/40 rounded-full animate-steam"></span>
+                    <span class="w-1.5 h-8 bg-amber-300/50 rounded-full animate-steam-delay-1"></span>
+                    <span class="w-1.5 h-5 bg-amber-400/40 rounded-full animate-steam-delay-2"></span>
+                  </div>
+
+                  <!-- 頂部標章 -->
+                  <div class="flex justify-between items-start mb-6">
+                    <span class="px-3 py-1 bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold rounded-full">
+                      ⭐ 4.9 顆星在地老饕狂推
+                    </span>
+                    <span class="stamp-badge text-xs border-amber-400 text-amber-400">當日手工現包</span>
+                  </div>
+
+                  <!-- 招牌產品聚焦 -->
+                  <div class="space-y-4 text-center my-6">
+                    <div class="w-28 h-28 mx-auto rounded-full bg-gradient-to-br from-amber-400 to-amber-700 flex items-center justify-center shadow-xl border-4 border-stone-800 relative group cursor-pointer" @click="playCrispSound">
+                      <span class="text-4xl">🥟</span>
+                      <div class="absolute -bottom-2 bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow">
+                        點擊聽 ASMR
+                      </div>
+                    </div>
+
+                    <div>
+                      <h3 class="font-serif font-bold text-2xl text-amber-200">招牌・麻辣蔥餅</h3>
+                      <p class="text-xs text-stone-400 mt-1">漢方椒麻油 ✕ 鮮嫩多汁青蔥 ✕ 炭烤白芝麻</p>
+                    </div>
+
+                    <div class="flex justify-center items-baseline gap-2">
+                      <span class="text-stone-400 text-xs line-through">市價 $45</span>
+                      <span class="font-serif font-black text-3xl text-amber-400">銅板價 $35</span>
+                    </div>
+                  </div>
+
+                  <!-- 快速加入按鈕 -->
+                  <button @click="addToCart(menuItems[0])" class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold rounded-xl transition-colors duration-200 shadow-md flex items-center justify-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span>+ 加入預訂單 (免排隊)</span>
+                  </button>
+
+                  <!-- 促銷小條 -->
+                  <div class="mt-4 pt-4 border-t border-stone-800 flex items-center justify-between text-xs text-stone-400">
+                    <span>🥤 搭指定飲品現折 $5 元</span>
+                    <span class="text-amber-400 font-medium">📦 冷凍包買 5 送 1</span>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 2. 品牌故事與工藝 (Brand Heritage & Craftsmanship) -->
+      <!-- ================================================================= -->
+      <section id="story" class="py-20 bg-white border-b border-amber-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span class="text-amber-700 text-sm font-black tracking-widest uppercase">Brand Heritage</span>
+            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900">
+              源自澎湖北辰老店・四十年手揉老麵的職人魂
+            </h2>
+            <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
+              「北辰燒餅」承襲澎湖北辰市場知名老店製作工藝（老張燒餅傳承）。我們將這份外島樸實、純粹的手工麥香帶到新北永和智光黃昏市場。每一顆燒餅，都是雙手與時間的對話。
+            </p>
+          </div>
+
+          <!-- 4 大堅持特點 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            
+            <div class="p-6 rounded-2xl bg-amber-50/60 border border-amber-200 hover:shadow-lg transition-all duration-300 space-y-4">
+              <div class="w-12 h-12 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-md">
+                <i data-lucide="wheat" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-serif font-bold text-xl text-stone-900">1. 天然老麵自然發酵</h3>
+              <p class="text-sm text-stone-600 leading-relaxed">
+                堅持使用傳統老麵酵母長時間發酵，賦予餅皮濃郁天然小麥香氣與獨特柔韌嚼勁，好消化不脹氣。
+              </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-amber-50/60 border border-amber-200 hover:shadow-lg transition-all duration-300 space-y-4">
+              <div class="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-md">
+                <i data-lucide="flame" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-serif font-bold text-xl text-stone-900">2. 獨門漢方麻辣辛香</h3>
+              <p class="text-sm text-stone-600 leading-relaxed">
+                招牌「麻辣蔥餅」使用多種漢方香料與花椒特製辣油，拌入新鮮鮮甜青蔥，麻而不嗆，香辣開胃。
+              </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-amber-50/60 border border-amber-200 hover:shadow-lg transition-all duration-300 space-y-4">
+              <div class="w-12 h-12 rounded-xl bg-amber-700 text-white flex items-center justify-center shadow-md">
+                <i data-lucide="layers" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-serif font-bold text-xl text-stone-900">3. 職人手擀千層油酥</h3>
+              <p class="text-sm text-stone-600 leading-relaxed">
+                反覆手擀捲折，打造出高達數十層的極致酥脆結構，高溫烘烤後外殼金黃、一咬酥脆掉屑。
+              </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-amber-50/60 border border-amber-200 hover:shadow-lg transition-all duration-300 space-y-4">
+              <div class="w-12 h-12 rounded-xl bg-stone-800 text-white flex items-center justify-center shadow-md">
+                <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+              </div>
+              <h3 class="font-serif font-bold text-xl text-stone-900">4. 實惠銅板價 買五送一</h3>
+              <p class="text-sm text-stone-600 leading-relaxed">
+                堅持親民價格，人人吃得起好手藝！不只現場熱騰騰出爐，更提供冷凍宅配外帶組，在家隨時重現現烤美味。
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 3. 現烤商品型錄與點餐 (Menu & Online Fast Pickup) -->
+      <!-- ================================================================= -->
+      <section id="menu" class="py-20 pattern-sesame border-b border-amber-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="text-amber-700 text-sm font-black tracking-widest uppercase">Freshly Baked Menu</span>
+                <span class="bg-red-100 text-red-700 text-xs px-2.5 py-0.5 rounded-full font-bold">15:00-19:00 熱騰騰出爐</span>
+              </div>
+              <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900">
+                現烤美味型錄・銅板好滋味
+              </h2>
+              <p class="text-stone-600 text-sm">挑選餐點加入預訂單，下班順道自取免排隊！</p>
+            </div>
+
+            <!-- 分類切換按鈕 -->
+            <div class="flex flex-wrap gap-2">
+              <button 
+                v-for="cat in categories" 
+                :key="cat.id"
+                @click="currentCategory = cat.id"
+                :class="currentCategory === cat.id ? 'bg-amber-700 text-white shadow-md' : 'bg-white text-stone-700 hover:bg-amber-100/80 border border-stone-200'"
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all duration-200"
+              >
+                {{ cat.name }}
+              </button>
+            </div>
+          </div>
+
+          <!-- 商品卡片列表 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div 
+              v-for="item in filteredMenu" 
+              :key="item.id" 
+              class="food-card bg-white rounded-3xl overflow-hidden border border-amber-200 shadow-sm flex flex-col justify-between"
+            >
+              <div>
+                <!-- 卡片頂部圖標與標籤 -->
+                <div class="p-6 pb-4 bg-gradient-to-b from-amber-50 to-white flex justify-between items-start border-b border-amber-100/80">
+                  <div>
+                    <span class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 mb-2">
+                      {{ item.tag }}
+                    </span>
+                    <h3 class="font-serif font-bold text-xl text-stone-900 flex items-center gap-2">
+                      {{ item.name }}
+                      <span v-if="item.spicyLevel > 0" class="text-red-500 text-sm">🌶️×{{ item.spicyLevel }}</span>
+                    </h3>
+                  </div>
+
+                  <span class="px-3 py-1 bg-red-50 text-red-600 text-xs font-black rounded-lg border border-red-200">
+                    {{ item.badge }}
+                  </span>
+                </div>
+
+                <!-- 內容說明 -->
+                <div class="p-6 space-y-4">
+                  <p class="text-stone-600 text-sm leading-relaxed min-h-[48px]">
+                    {{ item.description }}
+                  </p>
+
+                  <!-- 食材標籤 -->
+                  <div class="space-y-1.5">
+                    <span class="text-[11px] text-stone-400 font-semibold block">【嚴選食材】</span>
+                    <div class="flex flex-wrap gap-1.5">
+                      <span v-for="ing in item.ingredients" :key="ing" class="text-[11px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded">
+                        {{ ing }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- 特色小點 -->
+                  <ul class="text-xs text-stone-500 space-y-1 pt-1">
+                    <li v-for="feat in item.features" :key="feat" class="flex items-center gap-1.5">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+                      <span>{{ feat }}</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- 卡片底部價格與按鈕 -->
+              <div class="p-6 pt-4 border-t border-stone-100 bg-stone-50/50 flex items-center justify-between">
+                <div>
+                  <span class="text-xs text-stone-400">嚐鮮價</span>
+                  <div class="font-serif font-black text-2xl text-amber-700">
+                    ${{ item.price }} <span class="text-xs font-normal text-stone-500">元/份</span>
+                  </div>
+                </div>
+
+                <button 
+                  @click="addToCart(item)"
+                  class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-95 text-white text-sm font-bold shadow-md shadow-amber-700/20 transition-all flex items-center gap-1.5"
+                >
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>加入預訂</span>
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 促銷提示 Banner -->
+          <div class="mt-12 p-6 rounded-2xl bg-gradient-to-r from-amber-800 to-stone-900 text-amber-100 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-full bg-amber-500 text-stone-950 flex items-center justify-center font-black text-xl shrink-0">
+                🎉
+              </div>
+              <div>
+                <h4 class="font-bold text-lg text-white">下午茶銅板省錢術：點任一燒餅 ＋ 飲品現折 $5 元！</h4>
+                <p class="text-xs text-amber-200">系統將自動為您試算折抵，買五份還送一份，辦公室下午茶團購最划算。</p>
+              </div>
+            </div>
+
+            <button @click="isCartOpen = true" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-sm shrink-0 transition-colors shadow">
+              查看我的預約單 ({{ cartCount }} 項)
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 4. 互動式回烤大師指南 (Interactive Reheating Calculator) -->
+      <!-- ================================================================= -->
+      <section id="reheat" class="py-20 bg-stone-900 text-stone-100 border-b border-stone-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+              <span>外帶冷凍囤貨必看・隨時重現現烤酥脆</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-white">
+              互動式【回烤大師】金牌指南
+            </h2>
+            <p class="text-stone-400 text-sm sm:text-base leading-relaxed">
+              買回家放冷藏或冷凍？別擔心！選擇您的加熱設備與保存狀態，我們為您精算完美回烤黃金比例，口感就像在智光市場現場出爐一樣酥脆爆汁！
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- 互動控制盤 (5 cols) -->
+            <div class="lg:col-span-5 bg-stone-800/80 rounded-3xl p-6 md:p-8 border border-stone-700 space-y-6">
+              
+              <!-- 步驟 1: 選擇商品品項 -->
+              <div class="space-y-3">
+                <label class="text-xs font-bold text-amber-400 tracking-wider flex items-center gap-1.5">
+                  <span>STEP 1</span>
+                  <span>選擇回烤品項</span>
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button 
+                    @click="reheatState.itemType = 'scallion'"
+                    :class="reheatState.itemType === 'scallion' ? 'bg-amber-600 text-white font-bold border-amber-500' : 'bg-stone-700 text-stone-300 border-stone-600'"
+                    class="py-2.5 px-3 rounded-xl text-xs border transition-all text-center"
+                  >
+                    麻辣蔥餅 / 起司捲
+                  </button>
+                  <button 
+                    @click="reheatState.itemType = 'pastry'"
+                    :class="reheatState.itemType === 'pastry' ? 'bg-amber-600 text-white font-bold border-amber-500' : 'bg-stone-700 text-stone-300 border-stone-600'"
+                    class="py-2.5 px-3 rounded-xl text-xs border transition-all text-center"
+                  >
+                    甜 / 鹹小酥餅
+                  </button>
+                  <button 
+                    @click="reheatState.itemType = 'bao'"
+                    :class="reheatState.itemType === 'bao' ? 'bg-amber-600 text-white font-bold border-amber-500' : 'bg-stone-700 text-stone-300 border-stone-600'"
+                    class="py-2.5 px-3 rounded-xl text-xs border transition-all text-center"
+                  >
+                    老麵鮮肉烤包子
+                  </button>
+                  <button 
+                    @click="reheatState.itemType = 'gang'"
+                    :class="reheatState.itemType === 'gang' ? 'bg-amber-600 text-white font-bold border-amber-500' : 'bg-stone-700 text-stone-300 border-stone-600'"
+                    class="py-2.5 px-3 rounded-xl text-xs border transition-all text-center"
+                  >
+                    山東槓子頭
+                  </button>
+                </div>
+              </div>
+
+              <!-- 步驟 2: 保存狀態 -->
+              <div class="space-y-3">
+                <label class="text-xs font-bold text-amber-400 tracking-wider flex items-center gap-1.5">
+                  <span>STEP 2</span>
+                  <span>選擇當前保存狀態</span>
+                </label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button 
+                    @click="reheatState.storage = 'chilled'"
+                    :class="reheatState.storage === 'chilled' ? 'bg-amber-600 text-white font-bold border-amber-500' : 'bg-stone-700 text-stone-300 border-stone-600'"
+                    class="py-2 px-2 rounded-xl text-xs border transition-all text-center"
+                  >
+                    ❄️ 冷藏 (3~5天)
+                  </button>
+                  <button 
+                    @click="reheatState.storage = 'frozen'"
+                    :class="reheatState.storage === 'frozen' ? 'bg-amber-600 text-white font-bold border-amber-500' : 'bg-stone-700 text-stone-300 border-stone-600'"
+                    class="py-2 px-2 rounded-xl text-xs border transition-all text-center"
+                  >
+                    🧊 冷凍 (約1個月)
+                  </button>
+                  <button 
+                    @click="reheatState.storage = 'room'"
+                    :class="reheatState.storage === 'room' ? 'bg-amber-600 text-white font-bold border-amber-500' : 'bg-stone-700 text-stone-300 border-stone-600'"
+                    class="py-2 px-2 rounded-xl text-xs border transition-all text-center"
+                  >
+                    ☀️ 常溫微涼
+                  </button>
+                </div>
+              </div>
+
+              <!-- 步驟 3: 選擇加熱家電 -->
+              <div class="space-y-3">
+                <label class="text-xs font-bold text-amber-400 tracking-wider flex items-center gap-1.5">
+                  <span>STEP 3</span>
+                  <span>選擇家中加熱設備</span>
+                </label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button 
+                    @click="reheatState.appliance = 'airfryer'"
+                    :class="reheatState.appliance === 'airfryer' ? 'bg-amber-500 text-stone-950 font-bold ring-2 ring-amber-400' : 'bg-stone-700 text-stone-200'"
+                    class="py-3 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+                  >
+                    <i data-lucide="wind" class="w-4 h-4"></i>
+                    <span>氣炸鍋 (最酥脆)</span>
+                  </button>
+                  <button 
+                    @click="reheatState.appliance = 'oven'"
+                    :class="reheatState.appliance === 'oven' ? 'bg-amber-500 text-stone-950 font-bold ring-2 ring-amber-400' : 'bg-stone-700 text-stone-200'"
+                    class="py-3 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+                  >
+                    <i data-lucide="flame" class="w-4 h-4"></i>
+                    <span>經典烤箱</span>
+                  </button>
+                  <button 
+                    @click="reheatState.appliance = 'cooker'"
+                    :class="reheatState.appliance === 'cooker' ? 'bg-amber-500 text-stone-950 font-bold ring-2 ring-amber-400' : 'bg-stone-700 text-stone-200'"
+                    class="py-3 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+                  >
+                    <i data-lucide="power" class="w-4 h-4"></i>
+                    <span>大同電鍋 (乾烘)</span>
+                  </button>
+                  <button 
+                    @click="reheatState.appliance = 'pan'"
+                    :class="reheatState.appliance === 'pan' ? 'bg-amber-500 text-stone-950 font-bold ring-2 ring-amber-400' : 'bg-stone-700 text-stone-200'"
+                    class="py-3 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+                  >
+                    <i data-lucide="circle-dot" class="w-4 h-4"></i>
+                    <span>平底鍋 (乾烙)</span>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- 計算結果與回烤密技卡 (7 cols) -->
+            <div class="lg:col-span-7 bg-gradient-to-br from-amber-950/40 via-stone-800 to-stone-900 rounded-3xl p-6 md:p-8 border border-amber-500/30 space-y-6">
+              
+              <div class="flex justify-between items-start border-b border-stone-700 pb-4">
+                <div>
+                  <span class="text-xs text-amber-400 font-semibold">{{ reheatGuide.rating }}</span>
+                  <h3 class="font-serif font-bold text-2xl text-white mt-1">{{ reheatGuide.name }}・黃金回烤參數</h3>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                  <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+              </div>
+
+              <!-- 關鍵參數指標 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-stone-900/90 rounded-2xl p-4 border border-stone-700">
+                  <span class="text-xs text-stone-400 block mb-1">建議溫度設定</span>
+                  <div class="font-serif font-bold text-2xl text-amber-300">
+                    {{ reheatGuide.temp }}
+                  </div>
+                </div>
+                <div class="bg-stone-900/90 rounded-2xl p-4 border border-stone-700">
+                  <span class="text-xs text-stone-400 block mb-1">建議加熱時間</span>
+                  <div class="font-serif font-bold text-2xl text-amber-300">
+                    {{ reheatGuide.time }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 職人秘訣提醒 -->
+              <div class="bg-amber-900/30 border border-amber-600/40 rounded-2xl p-5 space-y-2">
+                <div class="flex items-center gap-2 text-amber-300 font-bold text-sm">
+                  <i data-lucide="lightbulb" class="w-4 h-4 text-amber-400"></i>
+                  <span>老道師傅酥脆小秘訣 (Pro Tips)：</span>
+                </div>
+                <p class="text-xs sm:text-sm text-amber-100/90 leading-relaxed">
+                  {{ reheatGuide.tips }}
+                </p>
+              </div>
+
+              <!-- 內建回烤計時器 -->
+              <div class="p-5 rounded-2xl bg-stone-900 border border-stone-700 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                  <span class="text-xs text-stone-400 block">回烤倒數計時器</span>
+                  <div class="font-mono font-bold text-3xl text-amber-400">
+                    {{ isTimerRunning ? formattedTimer : '04:00' }}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button 
+                    @click="startTimer(4)"
+                    :class="isTimerRunning ? 'bg-red-600 hover:bg-red-500 text-white' : 'bg-amber-500 hover:bg-amber-400 text-stone-950'"
+                    class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5"
+                  >
+                    <i :data-lucide="isTimerRunning ? 'square' : 'play'" class="w-4 h-4"></i>
+                    <span>{{ isTimerRunning ? '停止計時' : '啟動 4 分鐘回烤計時' }}</span>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 5. 行銷活動專區與社群打卡 (Promotions & UGC) -->
+      <!-- ================================================================= -->
+      <section id="campaigns" class="py-20 bg-white border-b border-amber-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+            <span class="text-red-600 text-sm font-black tracking-widest uppercase">Special Offers</span>
+            <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900">
+              限時好康活動・打卡免費領酥餅
+            </h2>
+            <p class="text-stone-600 text-sm sm:text-base">
+              北辰燒餅感謝永和鄉親熱情支持，多重優惠天天回饋！
+            </p>
+          </div>
+
+          <!-- 優惠三大專案 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <!-- 活動 1: 打卡送小酥餅 -->
+            <div class="rounded-3xl p-8 bg-gradient-to-b from-red-50 via-white to-amber-50/40 border-2 border-red-200 shadow-md relative overflow-hidden flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="w-12 h-12 rounded-2xl bg-red-600 text-white flex items-center justify-center shadow-lg shadow-red-600/30">
+                  <i data-lucide="gift" class="w-6 h-6"></i>
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-bold">現場專屬</span>
+                <h3 class="font-serif font-bold text-2xl text-stone-900">Google 5星 / IG 打卡<br>送「小酥餅」乙個</h3>
+                <p class="text-xs text-stone-600 leading-relaxed">
+                  凡至門市購買任一燒餅，於 Google 商家留下 5 星好評，或發布 IG 限時動態打卡 @北辰燒餅，出示畫面即可免費獲得現烤香濃小酥餅！
+                </p>
+              </div>
+
+              <div class="pt-6">
+                <button @click="generateCheckinCoupon" class="w-full py-3 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl text-sm transition-colors shadow">
+                  🎁 領取打卡兌換憑證
+                </button>
+              </div>
+            </div>
+
+            <!-- 活動 2: 下午茶銅板組合 -->
+            <div class="rounded-3xl p-8 bg-gradient-to-b from-amber-50 via-white to-amber-50/40 border border-amber-200 shadow-sm flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-600 text-white flex items-center justify-center shadow-lg shadow-amber-600/30">
+                  <i data-lucide="coffee" class="w-6 h-6"></i>
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">每日下午限定</span>
+                <h3 class="font-serif font-bold text-2xl text-stone-900">下午茶銅板組合<br>搭配飲品現折 $5</h3>
+                <p class="text-xs text-stone-600 leading-relaxed">
+                  點選招牌麻辣蔥餅或爆餡起司蔥捲，加購古早味決明子紅茶或濃醇無糖黃豆漿，每份套餐直接折抵 5 元，學生與上班族最愛！
+                </p>
+              </div>
+
+              <div class="pt-6">
+                <a href="#menu" class="block text-center w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl text-sm transition-colors shadow">
+                  ⚡ 立即選購下午茶
+                </a>
+              </div>
+            </div>
+
+            <!-- 活動 3: 冷凍回烤買五送一 -->
+            <div class="rounded-3xl p-8 bg-gradient-to-b from-amber-50 via-white to-amber-50/40 border border-amber-200 shadow-sm flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="w-12 h-12 rounded-2xl bg-stone-900 text-amber-400 flex items-center justify-center shadow-lg">
+                  <i data-lucide="package" class="w-6 h-6"></i>
+                </div>
+                <span class="inline-block px-3 py-1 rounded-full bg-stone-200 text-stone-800 text-xs font-bold">外帶團購推薦</span>
+                <h3 class="font-serif font-bold text-2xl text-stone-900">冷凍分享包<br>買五送一 (共6入)</h3>
+                <p class="text-xs text-stone-600 leading-relaxed">
+                  真空保鮮急速冷凍，任選 5 入再送 1 入（特價 $175），附贈精美回烤教學卡，冰箱常備點心，早餐宵夜隨時想吃就烤！
+                </p>
+              </div>
+
+              <div class="pt-6">
+                <button @click="addToCart(menuItems[6])" class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-amber-300 font-bold rounded-xl text-sm transition-colors shadow">
+                  📦 預約買五送一組
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 顧客真實好評牆 (Testimonials) -->
+          <div class="mt-20">
+            <div class="text-center mb-10">
+              <h3 class="font-serif font-bold text-2xl text-stone-900">雙和在地老饕與同學怎麼說？</h3>
+              <p class="text-xs text-stone-500 mt-1">Google Maps 4.9 顆星認證真實好評</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div v-for="rev in reviews" :key="rev.name" class="p-6 rounded-2xl bg-amber-50/40 border border-amber-200/80 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div class="flex text-amber-500 text-xs">
+                    <span v-for="s in rev.rating" :key="s">★</span>
+                  </div>
+                  <span class="text-[10px] text-stone-400">{{ rev.date }}</span>
+                </div>
+                <p class="text-xs text-stone-700 leading-relaxed line-clamp-4">
+                  "{{ rev.comment }}"
+                </p>
+                <div class="pt-2 border-t border-amber-100 flex items-center justify-between text-[11px]">
+                  <span class="font-bold text-stone-800">{{ rev.name }}</span>
+                  <span class="text-amber-800 font-medium bg-amber-100/60 px-1.5 py-0.5 rounded">{{ rev.role }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- 6. 門市位置與即時營業資訊 (Store Location & Info) -->
+      <!-- ================================================================= -->
+      <section id="store" class="py-20 pattern-sesame">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <!-- 門市資訊 (6 cols) -->
+            <div class="lg:col-span-6 space-y-6">
+              <div class="space-y-2">
+                <span class="text-amber-700 text-sm font-black tracking-widest uppercase">Store Location</span>
+                <h2 class="text-3xl sm:text-4xl font-serif font-bold text-stone-900">
+                  新北永和 智光黃昏市場門市
+                </h2>
+                <p class="text-stone-600 text-sm">炭香出爐、熱氣蒸騰，歡迎下班下課順道來找我們！</p>
+              </div>
+
+              <div class="space-y-4 bg-white p-6 md:p-8 rounded-3xl border border-amber-200 shadow-sm">
+                
+                <div class="flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-sm text-stone-900">攤位地址</h4>
+                    <p class="text-xs sm:text-sm text-stone-600 mt-0.5">新北市永和區中正路（智光黃昏市場內）</p>
+                    <p class="text-[11px] text-amber-700 font-semibold mt-1">※ 鄰近智光商工、民享街口，認明「北辰燒餅」金黃炭火招牌</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-sm text-stone-900">出爐營業時間</h4>
+                    <p class="text-xs sm:text-sm text-stone-600 mt-0.5 font-semibold text-red-700">下午 15:00 ～ 19:00（售完為止）</p>
+                    <p class="text-[11px] text-stone-500 mt-1">建議提前使用線上預約自取，以防招牌麻辣蔥餅提早完售！</p>
+                  </div>
+                </div>
+
+                <div class="flex items-start gap-4">
+                  <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                    <i data-lucide="bus" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-sm text-stone-900">交通指引</h4>
+                    <p class="text-xs text-stone-600 mt-0.5">
+                      • <strong>捷運</strong>：環狀線「景平站」或中和新蘆線「景安站」步行約 8~10 分鐘。<br>
+                      • <strong>公車</strong>：搭至「智光商工」站，步行 2 分鐘即達智光黃昏市場。
+                    </p>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- 按鈕組合 -->
+              <div class="flex flex-wrap gap-3">
+                <a href="https://maps.google.com/?q=新北市永和區智光黃昏市場" target="_blank" class="flex-1 min-w-[160px] py-3.5 px-4 bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs sm:text-sm rounded-xl text-center shadow transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="navigation" class="w-4 h-4 text-amber-400"></i>
+                  <span>Google Maps 導航</span>
+                </a>
+                <button @click="isCartOpen = true" class="flex-1 min-w-[160px] py-3.5 px-4 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm rounded-xl text-center shadow transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                  <span>立即預訂免排隊</span>
+                </button>
+              </div>
+
+            </div>
+
+            <!-- LINE 官方帳號與地圖導航櫥窗 (6 cols) -->
+            <div class="lg:col-span-6 bg-white rounded-3xl p-8 border border-amber-200 shadow-md text-center space-y-6">
+              
+              <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                <i data-lucide="message-circle" class="w-8 h-8"></i>
+              </div>
+
+              <div class="space-y-2">
+                <span class="stamp-badge text-xs border-emerald-600 text-emerald-700">LINE 官方帳號</span>
+                <h3 class="font-serif font-bold text-2xl text-stone-900">加入「北辰燒餅」LINE 好友</h3>
+                <p class="text-xs text-stone-600 max-w-sm mx-auto">
+                  一鍵點餐自取・掌握每日出爐最新動態・享有每月好友專屬折扣券！
+                </p>
+              </div>
+
+              <!-- 模擬 LINE QR Code -->
+              <div class="p-4 bg-stone-50 rounded-2xl border border-stone-200 inline-block">
+                <div class="w-44 h-44 mx-auto bg-white p-2 rounded-xl shadow-inner flex flex-col items-center justify-center border border-stone-200">
+                  <svg class="w-36 h-36 text-stone-800" viewBox="0 0 100 100" fill="currentColor">
+                    <!-- 模擬 QR 條碼視覺 -->
+                    <rect x="10" y="10" width="25" height="25" fill="#15803d" />
+                    <rect x="15" y="15" width="15" height="15" fill="#ffffff" />
+                    <rect x="18" y="18" width="9" height="9" fill="#15803d" />
+
+                    <rect x="65" y="10" width="25" height="25" fill="#15803d" />
+                    <rect x="70" y="15" width="15" height="15" fill="#ffffff" />
+                    <rect x="73" y="18" width="9" height="9" fill="#15803d" />
+
+                    <rect x="10" y="65" width="25" height="25" fill="#15803d" />
+                    <rect x="15" y="70" width="15" height="15" fill="#ffffff" />
+                    <rect x="18" y="73" width="9" height="9" fill="#15803d" />
+
+                    <circle cx="50" cy="50" r="10" fill="#15803d" />
+                    <rect x="42" y="18" width="16" height="8" fill="#15803d" />
+                    <rect x="42" y="74" width="16" height="8" fill="#15803d" />
+                    <rect x="68" y="45" width="8" height="20" fill="#15803d" />
+                    <rect x="45" y="32" width="10" height="10" fill="#15803d" />
+                  </svg>
+                  <span class="text-[10px] text-emerald-700 font-bold tracking-wider mt-1">@beichen_shaobing</span>
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <button @click="isCartOpen = true" class="px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
+                  💬 點我前往 LINE 快速預訂自取
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- 頁尾 (Footer) -->
+    <!-- ================================================================= -->
+    <footer class="bg-stone-950 text-stone-400 py-12 border-t border-stone-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        
+        <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-600 flex items-center justify-center text-white font-serif font-black text-xl">
+              北辰
+            </div>
+            <div>
+              <span class="font-serif font-bold text-lg text-white">北辰燒餅 Bei-Chen Bakery</span>
+              <p class="text-xs text-stone-500">澎湖老張麵食工藝傳承・新北永和智光黃昏市場</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-6 text-xs text-stone-400">
+            <a href="#story" class="hover:text-amber-400">品牌傳承</a>
+            <a href="#menu" class="hover:text-amber-400">美味菜單</a>
+            <a href="#reheat" class="hover:text-amber-400">回烤秘訣</a>
+            <a href="#campaigns" class="hover:text-amber-400">優惠活動</a>
+            <a href="#store" class="hover:text-amber-400">門市交通</a>
+          </div>
+        </div>
+
+        <div class="border-t border-stone-800 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-stone-500 gap-4">
+          <p>© 2026 北辰燒餅 品牌推廣與數位行銷專案. All Rights Reserved.</p>
+          <p>每日現烤出爐：15:00 - 19:00（售完為止）</p>
+        </div>
+
+      </div>
+    </footer>
+
+    <!-- ================================================================= -->
+    <!-- 側邊預約自取購物車 (Cart Drawer) -->
+    <!-- ================================================================= -->
+    <div v-if="isCartOpen" class="fixed inset-0 z-50 overflow-hidden">
+      <!-- 遮罩 -->
+      <div class="absolute inset-0 bg-stone-900/60 backdrop-blur-sm transition-opacity" @click="isCartOpen = false"></div>
+
+      <div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+        <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between">
+          
+          <!-- 購物車標題 -->
+          <div class="p-6 border-b border-amber-200 bg-amber-50/80 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-5 h-5 text-amber-700"></i>
+              <h3 class="font-serif font-bold text-lg text-stone-900">線上預約快取單</h3>
+              <span class="bg-amber-200 text-amber-900 text-xs px-2 py-0.5 rounded-full font-bold">免排隊</span>
+            </div>
+            <button @click="isCartOpen = false" class="p-2 text-stone-400 hover:text-stone-700 rounded-lg">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <!-- 餐點明細清單 -->
+          <div class="p-6 flex-1 overflow-y-auto space-y-4">
+            
+            <div v-if="cart.length === 0" class="text-center py-16 space-y-3">
+              <span class="text-5xl">🥐</span>
+              <p class="text-stone-500 text-sm">預約單目前是空的喔！</p>
+              <button @click="isCartOpen = false" class="text-xs font-bold text-amber-700 hover:underline">
+                立即前往選購招牌麻辣蔥餅 ➔
+              </button>
+            </div>
+
+            <div v-for="item in cart" :key="item.id" class="p-3.5 rounded-2xl bg-amber-50/40 border border-amber-100 flex items-center justify-between gap-3">
+              <div class="flex-1">
+                <h4 class="font-bold text-sm text-stone-900">{{ item.name }}</h4>
+                <div class="text-xs text-amber-700 font-semibold mt-0.5">${{ item.price }} 元</div>
+              </div>
+
+              <!-- 數量增減 -->
+              <div class="flex items-center gap-2 bg-white rounded-lg border border-stone-200 px-2 py-1">
+                <button @click="updateQuantity(item.id, -1)" class="text-stone-500 hover:text-stone-900 font-bold px-1 text-sm">-</button>
+                <span class="text-xs font-black text-stone-800 w-5 text-center">{{ item.quantity }}</span>
+                <button @click="updateQuantity(item.id, 1)" class="text-stone-500 hover:text-stone-900 font-bold px-1 text-sm">+</button>
+              </div>
+
+              <div class="text-right font-black text-stone-900 text-sm w-14">
+                ${{ item.price * item.quantity }}
+              </div>
+            </div>
+
+            <!-- 取餐資料表單 -->
+            <div v-if="cart.length > 0" class="pt-4 border-t border-stone-200 space-y-3">
+              <h4 class="font-bold text-xs text-stone-700 flex items-center gap-1.5">
+                <i data-lucide="user" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>取餐人與時間預約</span>
+              </h4>
+
+              <div class="grid grid-cols-2 gap-2">
+                <input 
+                  type="text" 
+                  v-model="orderForm.name" 
+                  placeholder="訂購人大名" 
+                  class="w-full text-xs p-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+                <input 
+                  type="tel" 
+                  v-model="orderForm.phone" 
+                  placeholder="手機號碼" 
+                  class="w-full text-xs p-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[10px] text-stone-500 block mb-1">取餐日期</label>
+                  <select v-model="orderForm.pickupDate" class="w-full text-xs p-2 rounded-xl border border-stone-300 bg-white">
+                    <option value="今日">今日 (現烤出爐)</option>
+                    <option value="明日">明日預約</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="text-[10px] text-stone-500 block mb-1">預計取餐時間</label>
+                  <select v-model="orderForm.pickupTime" class="w-full text-xs p-2 rounded-xl border border-stone-300 bg-white">
+                    <option value="15:00">15:00 (首爐)</option>
+                    <option value="15:30">15:30</option>
+                    <option value="16:00">16:00</option>
+                    <option value="16:30">16:30 (熱門)</option>
+                    <option value="17:00">17:00 (下班下課)</option>
+                    <option value="17:30">17:30</option>
+                    <option value="18:00">18:00</option>
+                    <option value="18:30">18:30</option>
+                    <option value="19:00">19:00 (末班)</option>
+                  </select>
+                </div>
+              </div>
+
+              <input 
+                type="text" 
+                v-model="orderForm.note" 
+                placeholder="備註需求（例：不要辣 / 冷凍盒裝）" 
+                class="w-full text-xs p-2.5 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+            </div>
+
+          </div>
+
+          <!-- 購物車結算區 -->
+          <div v-if="cart.length > 0" class="p-6 border-t border-amber-200 bg-amber-50/50 space-y-3">
+            <div class="space-y-1.5 text-xs text-stone-600">
+              <div class="flex justify-between">
+                <span>餐點小計</span>
+                <span>${{ cartSubtotal }} 元</span>
+              </div>
+              <div v-if="comboDiscount > 0" class="flex justify-between text-red-600 font-bold">
+                <span>🎁 下午茶搭餐現折優惠</span>
+                <span>-${{ comboDiscount }} 元</span>
+              </div>
+              <div class="flex justify-between text-base font-black text-stone-900 pt-2 border-t border-amber-200">
+                <span>預估結算總額</span>
+                <span class="text-amber-700 text-xl">${{ finalTotal }} 元</span>
+              </div>
+            </div>
+
+            <button 
+              @click="submitOrder"
+              class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
+            >
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span>生成 LINE 預約自取訂單</span>
+            </button>
+            <p class="text-[11px] text-center text-stone-500">※ 點擊後將複製訂單格式，傳至 LINE 官方帳號即完成保留！</p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- LINE 訂單確認彈窗 Modal -->
+    <!-- ================================================================= -->
+    <div v-if="isOrderModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm" @click="isOrderModalOpen = false"></div>
+      <div class="relative bg-white rounded-3xl max-w-lg w-full p-6 md:p-8 shadow-2xl border border-amber-200 space-y-6 text-stone-800">
+        
+        <div class="flex justify-between items-start">
+          <div class="flex items-center gap-2">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <i data-lucide="check" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h3 class="font-serif font-bold text-xl text-stone-900">預約訂單已為您生成！</h3>
+              <p class="text-xs text-stone-500">請將下方文字傳送給「北辰燒餅」LINE 官方帳號</p>
+            </div>
+          </div>
+          <button @click="isOrderModalOpen = false" class="text-stone-400 hover:text-stone-700">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- 訂單格式預覽框 -->
+        <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200 font-mono text-xs text-stone-700 whitespace-pre-line leading-relaxed max-h-56 overflow-y-auto">
+          {{ orderSummaryText }}
+        </div>
+
+        <div class="space-y-2">
+          <button 
+            @click="copyToClipboard"
+            class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2"
+          >
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>{{ copySuccess ? '✓ 已複製！請貼至 LINE 聊天室' : '一鍵複製點餐明細' }}</span>
+          </button>
+          
+          <button 
+            @click="isOrderModalOpen = false"
+            class="w-full py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs rounded-xl transition"
+          >
+            完成並關閉
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 社群打卡送小酥餅 兌換券 Modal -->
+    <!-- ================================================================= -->
+    <div v-if="isCheckinModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm" @click="isCheckinModalOpen = false"></div>
+      <div class="relative bg-white rounded-3xl max-w-md w-full p-6 md:p-8 shadow-2xl border-2 border-red-300 space-y-6 text-stone-800 text-center">
+        
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-red-100 text-red-600 flex items-center justify-center shadow">
+          <i data-lucide="gift" class="w-8 h-8"></i>
+        </div>
+
+        <div class="space-y-1">
+          <span class="stamp-badge text-xs border-red-600 text-red-600">打卡免費送</span>
+          <h3 class="font-serif font-bold text-2xl text-stone-900">小酥餅免費兌換券</h3>
+          <p class="text-xs text-stone-500">憑此券至新北永和智光黃昏市場攤位兌換</p>
+        </div>
+
+        <!-- 兌換碼區 -->
+        <div class="p-4 rounded-2xl bg-red-50 border border-red-200 space-y-1">
+          <span class="text-[11px] text-red-700 font-medium">您的專屬兌換序號</span>
+          <div class="font-mono font-black text-2xl text-red-700 tracking-widest">
+            {{ checkinCouponCode }}
+          </div>
+        </div>
+
+        <div class="text-left text-xs text-stone-600 space-y-1.5 bg-stone-50 p-4 rounded-xl border border-stone-200">
+          <p class="font-bold text-stone-800">【兌換方式】</p>
+          <p>1. 至 Google 地圖搜尋「北辰燒餅」給予 5 星好評 或 IG 打卡標記 @北辰燒餅。</p>
+          <p>2. 現場出示本畫面與打卡記錄，即可免費兌換香酥可口小酥餅乙個！</p>
+        </div>
+
+        <button @click="isCheckinModalOpen = false" class="w-full py-3 bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs rounded-xl">
+          我知道了・保存到手機
+        </button>
+
+      </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 浮動 Toast 提示 -->
+    <!-- ================================================================= -->
+    <div v-if="isToastVisible" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-stone-900 text-white px-5 py-3 rounded-full shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2 border border-amber-500/40 animate-bounce">
+      <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+      <span>{{ toastMessage }}</span>
+    </div>
+
+  </div>
+
+  <!-- 啟動 Vue 與 Lucide 圖示 -->
+  <script src="assets/app.js"></script>
+  <script>
+    // 初始化 Lucide 圖標
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
+

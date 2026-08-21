@@ -1,0 +1,162 @@
+/* ==========================================================================
+   北辰燒餅 - 官方行銷網站專屬樣式
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap');
+
+:root {
+  --color-primary: #d97706; /* 炭火金橙 */
+  --color-primary-dark: #b45309;
+  --color-primary-light: #fef3c7;
+  --color-accent: #dc2626; /* 椒麻辣椒紅 */
+  --color-dark: #1c1917; /* 炭黑墨色 */
+  --color-warm-bg: #fffbeb; /* 老麵暖米黃 */
+  --color-border: #e7e5e4;
+}
+
+body {
+  font-family: 'Noto Sans TC', sans-serif;
+  background-color: var(--color-warm-bg);
+  color: #292524;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+.font-serif-tc {
+  font-family: 'Noto Serif TC', serif;
+}
+
+.font-calligraphy {
+  font-family: 'Noto Serif TC', serif;
+  letter-spacing: 0.05em;
+}
+
+/* 經典印章效果 */
+.stamp-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--color-accent);
+  color: var(--color-accent);
+  border-radius: 6px;
+  font-family: 'Noto Serif TC', serif;
+  font-weight: 700;
+  padding: 2px 8px;
+  transform: rotate(-3deg);
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.2);
+}
+
+/* 炭火出爐光暈效果 */
+.glow-warm {
+  box-shadow: 0 10px 30px -10px rgba(217, 119, 6, 0.35);
+}
+
+.glow-warm-lg {
+  box-shadow: 0 20px 40px -15px rgba(217, 119, 6, 0.45);
+}
+
+/* 芝麻點綴背景圖紋 (SVG Pattern) */
+.pattern-sesame {
+  background-color: #fffbeb;
+  background-image: radial-gradient(#d97706 0.75px, transparent 0.75px), radial-gradient(#78350f 0.75px, #fffbeb 0.75px);
+  background-size: 30px 30px;
+  background-position: 0 0, 15px 15px;
+}
+
+.dark-pattern-sesame {
+  background-color: #1c1917;
+  background-image: radial-gradient(rgba(217, 119, 6, 0.25) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* 烘焙出爐熱氣飄動動畫 */
+@keyframes steamFloat {
+  0% {
+    transform: translateY(0) scaleX(1);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.7;
+  }
+  60% {
+    transform: translateY(-20px) scaleX(1.1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-40px) scaleX(1.3);
+    opacity: 0;
+  }
+}
+
+.animate-steam {
+  animation: steamFloat 3.5s ease-out infinite;
+}
+
+.animate-steam-delay-1 {
+  animation: steamFloat 3.5s ease-out infinite;
+  animation-delay: 1.2s;
+}
+
+.animate-steam-delay-2 {
+  animation: steamFloat 3.5s ease-out infinite;
+  animation-delay: 2.3s;
+}
+
+/* 產品卡片懸浮立體效果 */
+.food-card {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.food-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 35px -10px rgba(120, 53, 15, 0.15);
+}
+
+/* 自訂捲軸樣式 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fef3c7;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d97706;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b45309;
+}
+
+/* 標籤微光脈動 */
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.03);
+  }
+}
+
+.pulse-badge {
+  animation: pulseGlow 2.5s infinite ease-in-out;
+}
+
+/* 毛玻璃質感 */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.glass-panel-dark {
+  background: rgba(28, 25, 23, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
